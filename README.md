@@ -1,4 +1,4 @@
-# TM340: Natural Language Processing — Mini-Project
+# Natural Language Processing: Toxicity & Offensive Language Detection
 
 Applied NLP pipeline for Multi-Class Toxicity and Offensive Language Detection using the Davidson et al. benchmark dataset.
 
@@ -23,16 +23,18 @@ This project implements an end-to-end NLP classification pipeline:
    - Multinomial Naive Bayes (`MultinomialNB`) classifier.
    - Evaluation with Accuracy, annotated Confusion Matrix heatmap, Precision, Recall, and F1-score (Macro vs. Weighted averaging).
 5. **Qualitative Error Analysis**:
-   - Inspection of misclassifications between Hate Speech and Offensive Language driven by lexical overlap and pragmatic ambiguity.
+   - Inspection of misclassifications between Hate Speech and Offensive Language driven by lexical overlap and pragmatic ambiguity displayed in styled comparative tables.
 
 ---
 
 ## Repository Structure
 ```
-├── NLP_Assignment.ipynb    # Main Jupyter Notebook with code, outputs, and plots
-├── nlp_illustration.png    # Pipeline illustration art
-├── .gitignore              # Ignores PDFs and system caches
-└── README.md               # Project documentation
+├── NLP_Assignment.ipynb         # Main Jupyter Notebook with code, outputs, and plots
+├── nlp_step1_preprocess.png     # Pipeline illustration: Stage 1
+├── nlp_step2_vectorize.png      # Pipeline illustration: Stage 2
+├── nlp_step3_classify.png       # Pipeline illustration: Stage 3
+├── .gitignore                   # Excludes personal PDF files and caches
+└── README.md                    # Project documentation
 ```
 
 ## How to Run
