@@ -1,0 +1,7 @@
+# Ignore university PDF files & personal certificates
+*.pdf
+
+# Ignore checkpoint directories & caches
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
