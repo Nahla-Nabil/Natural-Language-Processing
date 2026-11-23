@@ -65,7 +65,7 @@ flowchart LR
 
     subgraph Model["4. Inference & Evaluation"]
         F --> G["Multinomial Naive Bayes<br/>Laplace Smoothing (&alpha;=1.0)"]
-        G --> H["Predictions & Metrics<br/>(Accuracy: 88%)"]
+        G --> H["Predictions & Metrics<br/>(Accuracy: 86.44%)"]
     end
 
     subgraph Analysis["5. Error Inspection"]
@@ -103,7 +103,7 @@ Social media text contains extensive noise. The `preprocess_social_text()` funct
 
 ### 3. Feature Extraction & Stratified Splitting
 - **Bag-of-Words (CountVectorizer):** Maps the clean text corpus into a numerical feature matrix $\mathbf{X} \in \mathbb{R}^{24,783 \times 25,259}$.
-- **Matrix Sparsity:** With $25,259$ unique vocabulary terms, the matrix exhibits **99.93% sparsity**, meaning less than $0.07\%$ of entries are non-zero.
+- **Matrix Sparsity:** With $25,259$ unique vocabulary terms, the matrix exhibits **99.97% sparsity** ($195,735$ non-zero entries), meaning only about $0.03\%$ of entries are non-zero.
 - **Stratified Split:** An $80/20$ train-test split ($19,826$ train / $4,957$ test) was executed with `stratify=y` and `random_state = 202` (derived from Student ID `6230202`). Stratification is mandatory to prevent the small minority class (Hate Speech) from disappearing in test splits.
 
 ---
@@ -118,15 +118,23 @@ Social media text contains extensive noise. The `preprocess_social_text()` funct
 
 | Class Category | Precision | Recall | F1-Score | Support (Test Set) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Hate Speech (Class 0)** | **0.43** | **0.16** | **0.23** | 286 |
-| **Offensive Language (Class 1)** | **0.90** | **0.96** | **0.93** | 3,838 |
-| **Neither (Class 2)** | **0.86** | **0.75** | **0.80** | 833 |
-| **Overall Accuracy** | — | — | **0.88** | 4,957 |
-| **Macro Average** | **0.73** | **0.62** | **0.65** | 4,957 |
-| **Weighted Average** | **0.87** | **0.88** | **0.87** | 4,957 |
+| **Hate Speech (Class 0)** | **0.27** | **0.07** | **0.11** | 286 |
+| **Offensive Language (Class 1)** | **0.88** | **0.97** | **0.92** | 3,838 |
+| **Neither (Class 2)** | **0.86** | **0.64** | **0.73** | 833 |
+| **Overall Accuracy** | — | — | **0.86** | 4,957 |
+| **Macro Average** | **0.67** | **0.56** | **0.59** | 4,957 |
+| **Weighted Average** | **0.84** | **0.86** | **0.84** | 4,957 |
+
+### Confusion Matrix (Counts):
+
+| True \ Predicted | Hate Speech | Offensive Language | Neither |
+| :--- | :---: | :---: | :---: |
+| **Hate Speech** | 20 | 241 | 25 |
+| **Offensive Language** | 39 | 3,735 | 64 |
+| **Neither** | 14 | 289 | 530 |
 
 > [!NOTE]
-> The **Macro F1-score (0.65)** is significantly lower than the **Weighted F1-score (0.87)**. This stark gap directly exposes the impact of class imbalance: weighted average is dominated by the massive Offensive Language class (77.4%), masking the difficulty of reliably detecting Hate Speech (5.8%).
+> The **Macro F1-score (0.59)** is significantly lower than the **Weighted F1-score (0.84)**. This stark gap directly exposes the impact of class imbalance: weighted average is dominated by the massive Offensive Language class (77.4%), masking the difficulty of reliably detecting Hate Speech (5.8%).
 
 ---
 
@@ -135,6 +143,12 @@ Social media text contains extensive noise. The `preprocess_social_text()` funct
 The greatest misclassification confusion occurs between **Hate Speech (0)** and **Offensive Language (1)**:
 - **241 instances** of Hate Speech were misclassified as Offensive Language (*False Negatives for Hate Speech*).
 - **39 instances** of Offensive Language were misclassified as Hate Speech (*False Positives for Hate Speech*).
+
+Across the full 3×3 error breakdown, the **two largest confusion pairs** are:
+1. **Neither → Offensive Language:** 289 tweets
+2. **Hate Speech → Offensive Language:** 241 tweets
+
+Both point the same way: the model pulls minority-class tweets into the dominant Offensive Language class. The notebook also prints specific misclassified examples (Tweet / True label / Predicted label) and a sample table with 3 cases from each direction of the Hate ↔ Offensive confusion.
 
 ### Linguistic Drivers of Classification Failure:
 1. **Lexical Overlap:** Profane terms and offensive slurs appear ubiquitously in both classes. Bag-of-Words models count raw word frequencies without contextual understanding of who the term is targeted against.
