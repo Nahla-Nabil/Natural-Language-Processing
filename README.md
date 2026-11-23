@@ -1,18 +1,24 @@
-<div style="background-color: #E0F2FE; border: 1px solid #BAE6FD; border-left: 6px solid #0284C7; padding: 22px 28px; border-radius: 10px; margin-bottom: 25px;">
-    <h1 style="color: #0369A1; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 28px; font-weight: bold; letter-spacing: 0.5px;">
+<div style="background-color: #E0F2FE; border: 1px solid #BAE6FD; border-left: 6px solid #0284C7; padding: 22px 28px; border-radius: 10px; margin-bottom: 20px;">
+    <h1 style="color: #0369A1; margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 28px; font-weight: bold; letter-spacing: 0.5px;">
         TM340 NLP
     </h1>
-    <h3 style="color: #0284C7; margin: 6px 0 12px 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 16px; font-weight: 500;">
+    <h3 style="color: #0284C7; margin: 6px 0 12px 0; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 16px; font-weight: 500;">
         Toxicity and Offensive Language Detection Mini-Project
     </h3>
     <div style="height: 2px; width: 100%; background-color: #38BDF8; margin: 10px 0 14px 0;"></div>
     <p style="color: #334155; margin: 0 0 14px 0; font-size: 13.5px; line-height: 1.6;">
         Multi-Class text classification pipeline: Data cleaning and text normalization, CountVectorizer feature extraction, Multinomial Naive Bayes model training, and qualitative error analysis on the Davidson et al. benchmark dataset.
     </p>
-    <div style="font-size: 15px; font-weight: 600; color: #0C4A6E; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; letter-spacing: 0.2px;">
+    <div style="font-size: 15px; font-weight: 600; color: #0C4A6E; font-family: 'Segoe UI', Tahoma, sans-serif; letter-spacing: 0.2px;">
         Nahla Nabil &nbsp;&nbsp;|&nbsp;&nbsp; ID: 6230202 &nbsp;&nbsp;|&nbsp;&nbsp; TM340
     </div>
 </div>
+
+| Stage 1: Text Normalization | Stage 2: Feature Matrix | Stage 3: Naive Bayes Model |
+| :---: | :---: | :---: |
+| <img src="nlp_step1_preprocess.png" width="280" alt="Stage 1: Preprocessing"/> | <img src="nlp_step2_vectorize.png" width="280" alt="Stage 2: Vectorization"/> | <img src="nlp_step3_classify.png" width="280" alt="Stage 3: Classifier"/> |
+
+---
 
 <div align="center">
 
@@ -75,16 +81,30 @@ flowchart LR
 
 ---
 
-## <span style="color: #F59E0B;">End-to-End Pipeline Stages</span>
+## <span style="color: #F59E0B;">Pipeline Implementation Details</span>
 
-<div align="center">
+### 1. Data Loading & Severe Class Imbalance
+The corpus contains **24,783 labeled tweets**. The target distribution reveals acute class imbalance:
+- **Offensive Language (Class 1):** ~77.4% (19,190 tweets) — The dominant majority.
+- **Neither (Class 2):** ~16.8% (4,163 tweets) — Moderate representation.
+- **Hate Speech (Class 0):** ~5.8% (1,430 tweets) — An acute minority class.
 
-| Stage 1: Text Normalization | Stage 2: Feature Matrix | Stage 3: Naive Bayes Model |
-| :---: | :---: | :---: |
-| <img src="nlp_step1_preprocess.png" width="280" alt="Stage 1: Preprocessing"/> | <img src="nlp_step2_vectorize.png" width="280" alt="Stage 2: Vectorization"/> | <img src="nlp_step3_classify.png" width="280" alt="Stage 3: Classifier"/> |
-| *URL/Handle stripping, tokenization, & stopword removal* | *High-dimensional sparse BoW matrix (|V|=25,259)* | *Multinomial probabilistic inference across 3 classes* |
+> [!IMPORTANT]
+> Because of this 77:17:6 class ratio, **overall raw accuracy is technically deceptive**. A trivial naive model predicting "Offensive Language" for every input would achieve ~77% accuracy while failing 100% of hate speech detections. Multi-class evaluation requires **Macro-averaged F1** to evaluate minority class efficacy.
 
-</div>
+### 2. Text Normalization Pipeline
+Social media text contains extensive noise. The `preprocess_social_text()` function implements a clean sequential transformation:
+1. **Case Normalization:** Converts text to lowercase to unify vocabulary (e.g., `Hate` and `hate` map to one feature).
+2. **Noise Removal (Regex):** Eliminates web URLs (`http\S+|www\S+`) and user mentions (`@\S+`).
+3. **Punctuation Stripping:** Removes all symbols defined in `string.punctuation`.
+4. **Whitespace Tokenization:** Delimits clean word tokens.
+5. **Stopword Elimination:** Filters non-discriminative English grammatical terms using `nltk.corpus.stopwords`.
+6. **Token Reconstruction:** Reassembles clean tokens into single whitespace-delimited strings.
+
+### 3. Feature Extraction & Stratified Splitting
+- **Bag-of-Words (CountVectorizer):** Maps the clean text corpus into a numerical feature matrix $\mathbf{X} \in \mathbb{R}^{24,783 \times 25,259}$.
+- **Matrix Sparsity:** With $25,259$ unique vocabulary terms, the matrix exhibits **99.93% sparsity**, meaning less than $0.07\%$ of entries are non-zero.
+- **Stratified Split:** An $80/20$ train-test split ($19,826$ train / $4,957$ test) was executed with `stratify=y` and `random_state = 202` (derived from Student ID `6230202`). Stratification is mandatory to prevent the small minority class (Hate Speech) from disappearing in test splits.
 
 ---
 
@@ -105,7 +125,7 @@ flowchart LR
 | **Macro Average** | **0.73** | **0.62** | **0.65** | 4,957 |
 | **Weighted Average** | **0.87** | **0.88** | **0.87** | 4,957 |
 
-> [!IMPORTANT]
+> [!NOTE]
 > The **Macro F1-score (0.65)** is significantly lower than the **Weighted F1-score (0.87)**. This stark gap directly exposes the impact of class imbalance: weighted average is dominated by the massive Offensive Language class (77.4%), masking the difficulty of reliably detecting Hate Speech (5.8%).
 
 ---
