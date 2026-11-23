@@ -17,7 +17,7 @@
 
 ---
 
-## Executive Summary & Core Motivation
+## <span style="color: #0284C7;">Executive Summary & Core Motivation</span>
 
 Automated moderation of toxic content in social media is one of the most critical challenges in modern Natural Language Processing (NLP). Standard binary toxicity detectors often conflate **offensive vulgarity** with targeted **hate speech**, leading to severe harms of censorship and performance disparities across demographic dialects.
 
@@ -28,7 +28,7 @@ This project implements an end-to-end, reproducible NLP classification pipeline 
 
 ---
 
-## Visual Pipeline Architecture
+## <span style="color: #FF4B91;">Visual Pipeline Architecture</span>
 
 The overall architecture transitions from noisy raw social media streams to probabilistic multi-class inference:
 
@@ -66,7 +66,7 @@ flowchart LR
 
 ---
 
-## End-to-End Pipeline Stages
+## <span style="color: #F59E0B;">End-to-End Pipeline Stages</span>
 
 <div align="center">
 
@@ -143,7 +143,7 @@ The greatest misclassification confusion occurs between **Hate Speech (0)** and 
 
 ---
 
-## Repository Structure
+## <span style="color: #059669;">Repository Structure</span>
 
 ```
 .
@@ -158,7 +158,7 @@ The greatest misclassification confusion occurs between **Hate Speech (0)** and 
 
 ---
 
-## How to Run Locally
+## <span style="color: #7C3AED;">How to Run Locally</span>
 
 1. **Clone the repository:**
    ```bash
@@ -179,7 +179,7 @@ The greatest misclassification confusion occurs between **Hate Speech (0)** and 
 
 ---
 
-## Academic Information
+## <span style="color: #0284C7;">Academic Information</span>
 
 - **Student:** Nahla Nabil
 - **Student ID:** 6230202
