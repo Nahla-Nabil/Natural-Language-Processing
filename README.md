@@ -2,7 +2,7 @@
 
 <img src="nlp_illustration.png" width="190" alt="NLP illustration"/>
 
-# 🧠 TM340 NLP
+# NLP: Natural Language Processing 
 
 ### Toxicity and Offensive Language Detection Mini-Project
 
